@@ -5,10 +5,10 @@ A configuration-driven web scraping engine in .NET. A scraping job is a **JSON t
 and writes each new or changed document once.
 
 This is a cleaned-up, self-contained rewrite of the engine at the core of a scraping platform
-built by a small team, which also had a point-and-click Windows designer and a web dashboard.
+built by a team, which also had a point-and-click Windows designer and a web dashboard.
 I developed most of that platform except its browser-side JavaScript (the designer's element
-picker). This repository keeps only the engine, written from scratch, and redesigns the parts
-that turned out fragile in production use. See [Design notes](#design-notes).
+picker). This repository keeps only the engine, newly written, and redesigns the parts
+that a later code review showed to be fragile. See [Design notes](#design-notes).
 
 ## Quick start
 
@@ -110,15 +110,16 @@ flowchart LR
 
 ## Design notes
 
-Each point below is a problem the earlier version had and how this version avoids it.
+Each point below is a weakness found by reviewing the earlier version's code, and how this version
+avoids it.
 
 **Change detection ignores scrape time.** A document's hash covers its id, URL, fields (in sorted
 order) and the bytes of its attachments, but not the time it was fetched. The earlier version hashed
 the whole output record, timestamp included, so every re-run looked like a change.
 
 **Documents are keyed by a named id field, not by column position.** `extract_document` takes the
-id from `doc_id` (configurable) and falls back to the URL. Keying by "the first column" silently
-merged unrelated documents whenever the column order shifted.
+id from `doc_id` (configurable) and falls back to the URL. Keying by "the first column" could
+silently merge unrelated documents if the column order shifted.
 
 **The version is recorded only after the write succeeds.** If writing fails, the next run retries
 the document instead of skipping it as unchanged. Unchanged documents are detected *before*
@@ -126,11 +127,11 @@ attachments are moved, and their fresh downloads are deleted.
 
 **Links are visited in tabs, not by clicking and going back.** `iterate_links` collects URLs first
 and opens each in a new tab, so the list page and its pagination state are never lost. The earlier
-"click, then go back N times" approach broke as soon as one click failed or opened a new tab.
+"click, then go back N times" approach loses its place as soon as one click fails or opens a new tab.
 
 **Pagination stops on a marker, not on page source.** `paginate` compares one element (e.g. the
-first row's id) before and after clicking *next*. Comparing the whole page source never matched
-on pages with ads or clocks, so the loop never ended.
+first row's id) before and after clicking *next*. Comparing the whole page source may never match
+on pages with ads or clocks, so the loop might not end.
 
 **Failures are visible and contained.** A missing required field, a failed download or a broken
 link fails *that one document*; it is logged and counted, and the run continues. Clicks report
@@ -138,7 +139,7 @@ link fails *that one document*; it is logged and counted, and the run continues.
 
 **Scraping and writing are decoupled by a channel.** The browser thread produces documents, a
 writer thread consumes them via `System.Threading.Channels`. This replaced a shared table polled
-every 500 ms with a hand-rolled stop flag, which raced and could leave the writer spinning forever
+every 500 ms with a hand-rolled stop flag, which was open to races and could leave the writer spinning forever
 after a crash. Documents already scraped are written even when a run is canceled (Ctrl+C) or
 crashes.
 
