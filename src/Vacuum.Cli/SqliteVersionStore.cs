@@ -1,7 +1,7 @@
-using Argon.Core;
+using Vacuum.Core;
 using Microsoft.Data.Sqlite;
 
-namespace Argon.Cli;
+namespace Vacuum.Cli;
 
 /// <summary>Content hashes in a local SQLite file, so "unchanged since last run" survives restarts.</summary>
 public sealed class SqliteVersionStore : IVersionStore, IDisposable

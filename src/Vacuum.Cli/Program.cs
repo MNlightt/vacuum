@@ -1,12 +1,12 @@
-﻿using Argon.Cli;
-using Argon.Core;
-using Argon.Selenium;
+﻿using Vacuum.Cli;
+using Vacuum.Core;
+using Vacuum.Selenium;
 
 const string Usage = """
-    usage: argon run <project.json> [--out <dir>] [--db <file>] [--headed]
+    usage: vacuum run <project.json> [--out <dir>] [--db <file>] [--headed]
 
       --out     output folder for documents        (default: ./output)
-      --db      SQLite file with content hashes    (default: ./argon.db)
+      --db      SQLite file with content hashes    (default: ./vacuum.db)
       --headed  show the browser window
 
     "{project_dir}" in the project file is replaced with the project folder as a file:// URL.
@@ -20,7 +20,7 @@ if (args.Length < 2 || args[0] != "run")
 
 var projectPath = Path.GetFullPath(args[1]);
 var outDir = Option("--out") ?? "output";
-var dbPath = Option("--db") ?? "argon.db";
+var dbPath = Option("--db") ?? "vacuum.db";
 var headed = args.Contains("--headed");
 
 var projectDir = new Uri(Path.GetDirectoryName(projectPath)!).AbsoluteUri;
@@ -30,7 +30,7 @@ using var cts = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); }; // Ctrl+C: stop, but write what was scraped
 
 // A fresh download folder per run: leftovers from a crashed run never get attached to new documents.
-var downloadDir = Path.Combine(Path.GetTempPath(), "argon-downloads", Guid.NewGuid().ToString("N"));
+var downloadDir = Path.Combine(Path.GetTempPath(), "vacuum-downloads", Guid.NewGuid().ToString("N"));
 try
 {
     using var versions = new SqliteVersionStore(dbPath);

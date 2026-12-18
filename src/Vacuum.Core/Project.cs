@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Threading.Channels;
 
-namespace Argon.Core;
+namespace Vacuum.Core;
 
 /// <summary>A scraping project: a named tree of actions, stored as JSON.</summary>
 public sealed class Project

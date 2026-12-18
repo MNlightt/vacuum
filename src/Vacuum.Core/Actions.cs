@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Argon.Core;
+namespace Vacuum.Core;
 
 /// <summary>
 /// A node in the scraping tree. A node does its own step, then runs its children

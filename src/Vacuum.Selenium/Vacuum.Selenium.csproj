@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\Argon.Core\Argon.Core.csproj" />
+    <ProjectReference Include="..\Vacuum.Core\Vacuum.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>

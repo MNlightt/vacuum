@@ -1,7 +1,7 @@
-using Argon.Core;
+using Vacuum.Core;
 using HtmlAgilityPack;
 
-namespace Argon.Core.Tests;
+namespace Vacuum.Core.Tests;
 
 /// <summary>
 /// An in-memory "web site" behind <see cref="IBrowserConnector"/>: pages and files are dictionaries

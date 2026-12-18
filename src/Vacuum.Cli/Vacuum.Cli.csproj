@@ -1,8 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\Argon.Core\Argon.Core.csproj" />
-    <ProjectReference Include="..\Argon.Selenium\Argon.Selenium.csproj" />
+    <ProjectReference Include="..\Vacuum.Core\Vacuum.Core.csproj" />
+    <ProjectReference Include="..\Vacuum.Selenium\Vacuum.Selenium.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -11,7 +11,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>argon</AssemblyName>
+    <AssemblyName>vacuum</AssemblyName>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Vacuum.Cli/Vacuum.Cli.csproj" />
+    <Project Path="src/Vacuum.Core/Vacuum.Core.csproj" />
+    <Project Path="src/Vacuum.Selenium/Vacuum.Selenium.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Vacuum.Core.Tests/Vacuum.Core.Tests.csproj" />
+  </Folder>
+</Solution>

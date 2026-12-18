@@ -1,13 +1,14 @@
-# Argon Scraper
+# Vacuum
 
 A configuration-driven web scraping engine in .NET. A scraping job is a **JSON tree of actions**
 (browse, paginate, visit each link, extract a document); the engine runs the tree in a real browser
 and writes each new or changed document once.
 
-This is a cleaned-up, self-contained rewrite of the engine at the core of a scraping platform I
-built earlier (which also had a point-and-click Windows designer and a web dashboard). This
-repository keeps only the engine, and redesigns the parts that turned out fragile in production
-use. See [Design notes](#design-notes).
+This is a cleaned-up, self-contained rewrite of the engine at the core of a scraping platform
+built by a small team, which also had a point-and-click Windows designer and a web dashboard.
+I developed most of that platform except its browser-side JavaScript (the designer's element
+picker). This repository keeps only the engine, written from scratch, and redesigns the parts
+that turned out fragile in production use. See [Design notes](#design-notes).
 
 ## Quick start
 
@@ -15,7 +16,7 @@ Requires the .NET 10 SDK and Google Chrome (Selenium downloads a matching driver
 
 ```sh
 dotnet test                                                    # 8 tests, no browser needed
-dotnet run --project src/Argon.Cli -- run samples/demo-project.json
+dotnet run --project src/Vacuum.Cli -- run samples/demo-project.json
 ```
 
 The demo scrapes a two-page catalogue in `samples/demo-site/` and writes three JSON documents to
@@ -80,10 +81,10 @@ flowchart LR
 
 | Project | Contents |
 |---|---|
-| `Argon.Core` | Action tree, runner, document hashing, JSON sink. No third-party dependencies. |
-| `Argon.Selenium` | `ChromeConnector`, the real browser behind `IBrowserConnector` |
-| `Argon.Cli` | `argon run` and a SQLite-backed version store |
-| `Argon.Core.Tests` | End-to-end tests of the action tree on an in-memory site (HtmlAgilityPack) |
+| `Vacuum.Core` | Action tree, runner, document hashing, JSON sink. No third-party dependencies. |
+| `Vacuum.Selenium` | `ChromeConnector`, the real browser behind `IBrowserConnector` |
+| `Vacuum.Cli` | `vacuum run` and a SQLite-backed version store |
+| `Vacuum.Core.Tests` | End-to-end tests of the action tree on an in-memory site (HtmlAgilityPack) |
 
 ## Design notes
 
@@ -136,3 +137,7 @@ base class instead of a custom resolver plus a custom converter that had to be k
   them. Downloads are covered by the tests and work over HTTP.
 - Text fields are read once the page reports ready. A site that renders fields much later would
   need a per-field wait.
+
+## License
+
+[MIT](LICENSE)

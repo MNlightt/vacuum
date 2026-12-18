@@ -1,4 +1,4 @@
-namespace Argon.Core;
+namespace Vacuum.Core;
 
 /// <summary>
 /// The only surface actions use to talk to a browser. All selectors are XPath.

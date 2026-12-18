@@ -1,11 +1,11 @@
 using System.Text.Json;
 
-namespace Argon.Core.Tests;
+namespace Vacuum.Core.Tests;
 
 public sealed class ScrapeTests : IDisposable
 {
     private const string Site = "https://example.test/";
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "argon-tests", Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "vacuum-tests", Guid.NewGuid().ToString("N"));
     private readonly FakeBrowser _browser;
     private readonly InMemoryVersionStore _versions = new();
     private readonly List<string> _log = [];

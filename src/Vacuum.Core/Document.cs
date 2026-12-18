@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-namespace Argon.Core;
+namespace Vacuum.Core;
 
 /// <summary>One scraped item. <see cref="Files"/> are paths in the download folder until a sink moves them.</summary>
 public sealed record Document(

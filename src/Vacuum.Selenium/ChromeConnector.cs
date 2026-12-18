@@ -1,9 +1,9 @@
-using Argon.Core;
+using Vacuum.Core;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Support.UI;
 
-namespace Argon.Selenium;
+namespace Vacuum.Selenium;
 
 /// <summary>
 /// Chrome via Selenium. Each instance owns its download folder, so concurrent runs never
