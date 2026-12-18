@@ -29,6 +29,28 @@ running 'demo-standards'
 new 0, changed 0, unchanged 3, failed 0 in 00:00:10
 ```
 
+### With Docker
+
+No .NET or Chrome needed on the host, only Docker:
+
+```sh
+docker compose up --build --abort-on-container-exit
+```
+
+Three containers start: a Selenium Grid with Chrome (`browser`), the demo site served by nginx
+(`site`), and the scraper (`vacuum`), which drives the browser remotely. This variant also downloads
+each document's attachment; results land in `./data/output`. Open http://localhost:7900
+(password `secret`) to watch the remote browser while it runs.
+
+### Against any Selenium Grid
+
+```sh
+dotnet run --project src/Vacuum.Cli -- run my-project.json --remote http://localhost:4444
+```
+
+Downloads on a remote browser use Grid's managed downloads, so the node needs
+`SE_NODE_ENABLE_MANAGED_DOWNLOADS=true` (already set in `docker-compose.yml`).
+
 ## A project
 
 ```jsonc
@@ -82,7 +104,7 @@ flowchart LR
 | Project | Contents |
 |---|---|
 | `Vacuum.Core` | Action tree, runner, document hashing, JSON sink. No third-party dependencies. |
-| `Vacuum.Selenium` | `ChromeConnector`, the real browser behind `IBrowserConnector` |
+| `Vacuum.Selenium` | `ChromeConnector`: local Chrome, or a session on a remote Selenium Grid |
 | `Vacuum.Cli` | `vacuum run` and a SQLite-backed version store |
 | `Vacuum.Core.Tests` | End-to-end tests of the action tree on an in-memory site (HtmlAgilityPack) |
 
@@ -127,14 +149,19 @@ element to appear.
 **Each run gets its own download folder,** with a timeout per download, so concurrent runs never
 claim each other's files and a click that starts no download cannot hang the run.
 
+**The browser can live elsewhere.** The same connector drives a local Chrome or a session on a
+Selenium Grid. With a remote browser the files are saved on the grid node, so the connector pulls
+each one back through Grid's download API into a folder of its own; two attachments with the same
+name never overwrite each other before they are written out.
+
 **One place registers action types.** Polymorphic JSON uses `[JsonDerivedType]` attributes on the
 base class instead of a custom resolver plus a custom converter that had to be kept in sync.
 
 ## Limits
 
 - One browser per run; actions run sequentially.
-- The demo site has no attachments, because Chrome opens `file://` links instead of downloading
-  them. Downloads are covered by the tests and work over HTTP.
+- The local demo (`demo-project.json`) skips attachments, because Chrome opens `file://` links
+  instead of downloading them. The Docker demo serves the same site over HTTP and downloads them.
 - Text fields are read once the page reports ready. A site that renders fields much later would
   need a per-field wait.
 

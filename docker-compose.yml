@@ -1,0 +1,38 @@
+# docker compose up --build --abort-on-container-exit
+#
+#   browser  Selenium Grid with one Chrome node. Watch it work at http://localhost:7900 (password: secret).
+#   site     the demo catalogue served over HTTP, so attachments download like on a real site
+#   vacuum   the scraper, driving the browser remotely; results land in ./data
+services:
+  browser:
+    image: selenium/standalone-chrome:latest   # Apple silicon / ARM: selenium/standalone-chromium
+    shm_size: 2gb                              # Chrome crashes with Docker's default 64 MB /dev/shm
+    environment:
+      SE_NODE_ENABLE_MANAGED_DOWNLOADS: "true" # lets the scraper fetch downloaded files from the node
+    ports:
+      - "4444:4444"
+      - "7900:7900"
+    healthcheck:
+      test: ["CMD", "/opt/bin/check-grid.sh", "--host", "0.0.0.0", "--port", "4444"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  site:
+    image: nginx:alpine
+    volumes:
+      - ./samples/demo-site:/usr/share/nginx/html:ro
+
+  vacuum:
+    build: .
+    depends_on:
+      browser:
+        condition: service_healthy
+      site:
+        condition: service_started
+    volumes:
+      - ./samples:/app/samples:ro
+      - ./data:/data
+    command: ["run", "samples/docker-project.json",
+              "--remote", "http://browser:4444",
+              "--out", "/data/output", "--db", "/data/vacuum.db"]

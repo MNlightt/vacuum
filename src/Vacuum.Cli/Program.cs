@@ -3,10 +3,12 @@ using Vacuum.Core;
 using Vacuum.Selenium;
 
 const string Usage = """
-    usage: vacuum run <project.json> [--out <dir>] [--db <file>] [--headed]
+    usage: vacuum run <project.json> [--out <dir>] [--db <file>] [--remote <grid-url>] [--headed]
 
       --out     output folder for documents        (default: ./output)
       --db      SQLite file with content hashes    (default: ./vacuum.db)
+      --remote  drive a browser on a Selenium Grid, e.g. http://localhost:4444
+                (default: launch Chrome locally)
       --headed  show the browser window
 
     "{project_dir}" in the project file is replaced with the project folder as a file:// URL.
@@ -22,6 +24,7 @@ var projectPath = Path.GetFullPath(args[1]);
 var outDir = Option("--out") ?? "output";
 var dbPath = Option("--db") ?? "vacuum.db";
 var headed = args.Contains("--headed");
+var remote = Option("--remote") is { } url ? new Uri(url) : null;
 
 var projectDir = new Uri(Path.GetDirectoryName(projectPath)!).AbsoluteUri;
 var project = Project.FromJson(File.ReadAllText(projectPath).Replace("{project_dir}", projectDir));
@@ -34,10 +37,10 @@ var downloadDir = Path.Combine(Path.GetTempPath(), "vacuum-downloads", Guid.NewG
 try
 {
     using var versions = new SqliteVersionStore(dbPath);
-    using var browser = new ChromeConnector(downloadDir, headless: !headed);
+    using var browser = new ChromeConnector(downloadDir, headless: !headed, remote: remote);
     var sink = new JsonFileSink(outDir, versions);
 
-    Console.WriteLine($"running '{project.Name}'");
+    Console.WriteLine($"running '{project.Name}'{(remote is null ? "" : $" on {remote}")}");
     var result = await ProjectRunner.RunAsync(project, browser, sink,
         log: message => Console.WriteLine($"{DateTime.Now:HH:mm:ss} {message}"), ct: cts.Token);
     Console.WriteLine(result);

@@ -482,3 +482,4 @@ $RECYCLE.BIN/
 *.swp
 output/
 vacuum.db
+data/
